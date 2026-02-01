@@ -182,13 +182,51 @@ export const RecruiterDashboard: React.FC<RecruiterProps> = ({
     <div className="flex h-screen bg-slate-50 dark:bg-slate-950 transition-colors">
       {showPostModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/60 backdrop-blur-md">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[3rem] p-10 shadow-2xl">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[3rem] p-10 shadow-2xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-3xl font-black mb-8 text-slate-900 dark:text-white">New Internship</h3>
-            <div className="space-y-6">
-               <input placeholder="Job Title" className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" />
-               <input placeholder="Stipend" className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold" />
-               <button onClick={() => setShowPostModal(false)} className="w-full py-4 bg-[#00a859] text-white rounded-2xl font-black">Post Listing</button>
-            </div>
+            <form className="space-y-4" onSubmit={async (e) => {
+              e.preventDefault();
+              const formData = new FormData(e.currentTarget);
+              const data = {
+                title: formData.get('title'),
+                company: formData.get('company'),
+                description: formData.get('description'),
+                location: formData.get('location'),
+                stipend: formData.get('stipend'),
+                category: formData.get('category'),
+                duration: formData.get('duration')
+              };
+              try {
+                  const res = await fetch('/api/internships', {
+                      method: 'POST',
+                      headers: {'Content-Type': 'application/json'},
+                      body: JSON.stringify(data)
+                  });
+                  if (res.ok) {
+                      onNotify("Job posted successfully!");
+                      setShowPostModal(false);
+                  } else {
+                      onNotify("Failed to post job.");
+                  }
+              } catch (err) {
+                  onNotify("Error posting job.");
+              }
+            }}>
+               <input name="title" placeholder="Job Title" required className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white" />
+               <input name="company" placeholder="Company Name" required className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white" />
+               <input name="location" placeholder="Location" required className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white" />
+               <div className="grid grid-cols-2 gap-4">
+                 <input name="category" placeholder="Category" required className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white" />
+                 <input name="stipend" placeholder="Stipend" className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white" />
+               </div>
+               <input name="duration" placeholder="Duration (e.g. 3 Months)" className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white" />
+               <textarea name="description" placeholder="Job Description" required className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-none font-bold text-slate-900 dark:text-white" rows={4} />
+               
+               <div className="flex gap-4 pt-4">
+                 <button type="button" onClick={() => setShowPostModal(false)} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-2xl font-black hover:bg-slate-200 transition-all">Cancel</button>
+                 <button type="submit" className="flex-1 py-4 bg-[#00a859] text-white rounded-2xl font-black hover:bg-emerald-700 transition-all">Post Listing</button>
+               </div>
+            </form>
           </div>
         </div>
       )}

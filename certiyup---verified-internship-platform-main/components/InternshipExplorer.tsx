@@ -1,6 +1,6 @@
 
-import React, { useState, useMemo } from 'react';
-import { MOCK_INTERNSHIPS, CATEGORIES } from '../constants';
+import React, { useState, useMemo, useEffect } from 'react';
+import { CATEGORIES } from '../constants';
 import { Internship, Application } from '../types';
 
 interface InternshipExplorerProps {
@@ -9,6 +9,8 @@ interface InternshipExplorerProps {
 }
 
 export const InternshipExplorer: React.FC<InternshipExplorerProps> = ({ onApply, currentApps }) => {
+  const [internships, setInternships] = useState<Internship[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [experienceLevel, setExperienceLevel] = useState('All');
@@ -23,8 +25,21 @@ export const InternshipExplorer: React.FC<InternshipExplorerProps> = ({ onApply,
   // Using a fixed "today" for mock data consistency
   const MOCK_TODAY = new Date('2023-11-06');
 
+  useEffect(() => {
+    fetch('/api/internships')
+      .then(res => res.json())
+      .then(data => {
+        setInternships(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Failed to fetch internships", err);
+        setLoading(false);
+      });
+  }, []);
+
   const filteredAndSorted = useMemo(() => {
-    let result = MOCK_INTERNSHIPS.filter(i => {
+    let result = internships.filter(i => {
       const matchesSearch = i.title.toLowerCase().includes(search.toLowerCase()) || 
                             i.company.toLowerCase().includes(search.toLowerCase());
       const matchesCategory = category === 'All' || i.category === category;
@@ -79,6 +94,10 @@ export const InternshipExplorer: React.FC<InternshipExplorerProps> = ({ onApply,
     setSortBy('newest');
     setShowVerifiedOnly(false);
   };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center text-slate-500">Loading internships...</div>;
+  }
 
   return (
     <div className="py-8 md:py-12 px-4 md:px-6 max-w-7xl mx-auto min-h-screen transition-colors duration-300">
